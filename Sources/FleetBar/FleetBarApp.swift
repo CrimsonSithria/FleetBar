@@ -58,11 +58,12 @@ struct MenuBarLabel: View {
     }
 
     var body: some View {
+        // Minimal width: macOS drops wide status items when the bar is full.
+        // Dot = envelope state, number = agent count; everything else is in the menu.
         HStack(spacing: 2) {
             Image(systemName: symbol)
             if let snapshot = store.snapshot {
-                // Compact: a crowded/notched menu bar drops wide items silently.
-                Text("\(snapshot.agentCount)·\(Format.bytes(snapshot.fleetRSSBytes))")
+                Text("\(snapshot.agentCount)")
                     .monospacedDigit()
             } else {
                 Text("…")

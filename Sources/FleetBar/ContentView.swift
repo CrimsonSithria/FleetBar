@@ -36,43 +36,35 @@ struct ContentView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let vitals = store.snapshot?.vitals, let envelope = store.envelope {
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 5) {
-                    GridRow {
-                        Label(String(format: "%.0f%% free", vitals.memFreePct), systemImage: "memorychip")
-                        Label("swap \(Format.bytes(vitals.swapUsedBytes))", systemImage: "arrow.triangle.swap")
-                    }
-                    GridRow {
-                        Label(
-                            vitals.onBattery
-                                ? "Battery \(vitals.batteryPct.map { "\($0)%" } ?? "")"
-                                : "AC Power",
-                            systemImage: vitals.onBattery ? "battery.50" : "bolt.fill"
-                        )
-                        Label(
-                            vitals.llmProcNames.isEmpty ? "no local LLM" : "LLM \(Format.bytes(vitals.llmRSSBytes))",
-                            systemImage: "cpu"
-                        )
-                        .foregroundStyle(vitals.llmProcNames.isEmpty
-                                         ? AnyShapeStyle(.secondary)
-                                         : AnyShapeStyle(.orange))
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-                HStack(spacing: 8) {
-                    EnvelopeGauge(level: envelope.level,
-                                  fraction: min(1, Double(envelope.agentCount) / Double(max(1, envelope.maxAgents))))
-                    Text("\(envelope.agentCount)/\(envelope.maxAgents) agents")
-                        .font(.caption.bold().monospacedDigit())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(envelope.agentCount) agents")
+                        .font(.title3.bold())
+                    Text(profileCaption(vitals))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Text(envelope.level.rawValue.uppercased())
                         .font(.caption2.bold())
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(levelColor(envelope.level).opacity(0.2),
-                                    in: RoundedRectangle(cornerRadius: 6))
+                        .background(levelColor(envelope.level).opacity(0.25), in: Capsule())
                         .foregroundStyle(levelColor(envelope.level))
                 }
+                EnvelopeGauge(level: envelope.level,
+                              fraction: min(1, Double(envelope.agentCount) / Double(max(1, envelope.maxAgents))))
+                HStack(spacing: 12) {
+                    Label(String(format: "%.0f%%", vitals.memFreePct), systemImage: "memorychip")
+                    Label(Format.bytes(vitals.swapUsedBytes), systemImage: "arrow.triangle.swap")
+                    Label(
+                        vitals.onBattery ? "\(vitals.batteryPct.map { "\($0)%" } ?? "")" : "AC",
+                        systemImage: vitals.onBattery ? "battery.50" : "bolt.fill"
+                    )
+                    if !vitals.llmProcNames.isEmpty {
+                        Label(Format.bytes(vitals.llmRSSBytes), systemImage: "cpu")
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
                 ForEach(envelope.reasons, id: \.self) { reason in
                     Text("⚠ \(reason)").font(.caption2).foregroundStyle(.red)
                 }
@@ -80,12 +72,20 @@ struct ContentView: View {
                 Text("Collecting…").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(10)
+        .padding(12)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .background(levelColor(store.envelope?.level ?? .green).opacity(0.07),
+                    in: RoundedRectangle(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
-                .stroke(.white.opacity(0.12), lineWidth: 0.5)
+                .stroke(levelColor(store.envelope?.level ?? .green).opacity(0.25), lineWidth: 0.5)
         }
+    }
+
+    private func profileCaption(_ vitals: SystemVitals) -> String {
+        if vitals.onBattery { return "· battery, cap 2" }
+        if !vitals.llmProcNames.isEmpty { return "· AC + LLM, cap 6" }
+        return "· AC, cap 10"
     }
 
     // MARK: Fleet rows
@@ -199,7 +199,8 @@ struct EnvelopeGauge: View {
                     .frame(width: max(6, geo.size.width * fraction))
             }
         }
-        .frame(width: 72, height: 7)
+        .frame(maxWidth: .infinity)
+        .frame(height: 7)
     }
 }
 
