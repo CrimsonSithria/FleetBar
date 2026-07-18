@@ -46,6 +46,7 @@ final class FleetStore: ObservableObject {
             await MainActor.run {
                 self.snapshot = snapshot
                 self.envelope = envelope
+                self.lastError = snapshot.collectorError
             }
         }
     }

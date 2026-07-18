@@ -60,6 +60,20 @@ enum TmuxInventory {
             )
         }
     }
+    /// Detects silent collection failures. The nasty one: in a C locale tmux
+    /// exits 0 but sanitizes tab separators and title glyphs to underscores,
+    /// producing non-empty output that parses to zero panes.
+    static func diagnose(stdout: String, exitCode: Int32, stderr: String) -> String? {
+        if exitCode != 0 {
+            let detail = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
+            return "tmux exited \(exitCode): \(detail.isEmpty ? "no message" : detail)"
+        }
+        let hasRows = stdout.contains(where: \.isNewline) || !stdout.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if hasRows && parsePanes(stdout).isEmpty {
+            return "tmux output unparseable (locale sanitization? missing UTF-8 LANG)"
+        }
+        return nil
+    }
 }
 
 /// Classifies a window's live state from its title and harness.

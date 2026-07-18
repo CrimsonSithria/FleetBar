@@ -5,25 +5,44 @@ import Foundation
 enum Shell {
     struct Result: Sendable {
         let stdout: String
+        let stderr: String
         let exitCode: Int32
+    }
+
+    /// Locale fallback for spawned tools: under launchd there is no LANG/LC_*,
+    /// and tmux sanitizes BOTH our tab separators and pane-title state glyphs
+    /// (✳/⠐) to underscores in a C locale — silently unparseable output.
+    /// Guarantee a UTF-8 locale for children when the parent env lacks one.
+    static func childEnvironment() -> [String: String] {
+        var env = ProcessInfo.processInfo.environment
+        let hasLocale = env.keys.contains { $0 == "LANG" || $0.hasPrefix("LC_") }
+        if !hasLocale { env["LANG"] = "en_US.UTF-8" }
+        return env
     }
 
     @discardableResult
     static func run(_ path: String, _ args: [String]) -> Result {
         let proc = Process()
         let out = Pipe()
+        let err = Pipe()
         proc.executableURL = URL(fileURLWithPath: path)
         proc.arguments = args
+        proc.environment = childEnvironment()
         proc.standardOutput = out
-        proc.standardError = FileHandle.nullDevice
+        proc.standardError = err
         do {
             try proc.run()
         } catch {
-            return Result(stdout: "", exitCode: -1)
+            return Result(stdout: "", stderr: String(describing: error), exitCode: -1)
         }
         let data = out.fileHandleForReading.readDataToEndOfFile()
+        let edata = err.fileHandleForReading.readDataToEndOfFile()
         proc.waitUntilExit()
-        return Result(stdout: String(decoding: data, as: UTF8.self), exitCode: proc.terminationStatus)
+        return Result(
+            stdout: String(decoding: data, as: UTF8.self),
+            stderr: String(decoding: edata, as: UTF8.self),
+            exitCode: proc.terminationStatus
+        )
     }
 
     /// Resolve a binary in the standard locations (LaunchAgents have a sparse PATH).

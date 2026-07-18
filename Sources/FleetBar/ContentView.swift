@@ -87,6 +87,12 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 6) {
+            if let error = store.lastError {
+                Text("⚠ \(error)")
+                    .font(.caption2)
+                    .foregroundStyle(.red)
+                    .lineLimit(2)
+            }
             HStack {
                 Button("Reap idle (\(shells.count))") { reapIdle() }
                     .disabled(shells.isEmpty)

@@ -71,6 +71,7 @@ struct FleetSnapshot: Codable, Sendable {
     var timestamp: Date
     var windows: [FleetWindow]
     var vitals: SystemVitals
+    var collectorError: String? = nil
 
     var agentCount: Int { windows.filter { $0.harness.isAgent }.count }
     var fleetRSSBytes: Int64 { windows.reduce(0) { $0 + $1.treeRSSBytes } }

@@ -16,8 +16,10 @@ struct LocalTmuxBackend: FleetBackend {
     }
 
     func collect() -> FleetSnapshot {
-        let panes = TmuxInventory.parsePanes(
-            Shell.run(tmuxPath, ["list-panes", "-a", "-F", TmuxInventory.formatString]).stdout
+        let tmuxResult = Shell.run(tmuxPath, ["list-panes", "-a", "-F", TmuxInventory.formatString])
+        let panes = TmuxInventory.parsePanes(tmuxResult.stdout)
+        let collectorError = TmuxInventory.diagnose(
+            stdout: tmuxResult.stdout, exitCode: tmuxResult.exitCode, stderr: tmuxResult.stderr
         )
         let psText = Shell.run("/bin/ps", ["-A", "-o", "pid=,ppid=,rss=,pcpu=,comm="]).stdout
         let tree = ProcessTree.parse(psText)
@@ -47,7 +49,8 @@ struct LocalTmuxBackend: FleetBackend {
         }
 
         let vitals = collectVitals(tree: tree)
-        return FleetSnapshot(timestamp: Date(), windows: windows, vitals: vitals)
+        return FleetSnapshot(timestamp: Date(), windows: windows, vitals: vitals,
+                             collectorError: collectorError)
     }
 
     private func collectVitals(tree: ProcessTree) -> SystemVitals {

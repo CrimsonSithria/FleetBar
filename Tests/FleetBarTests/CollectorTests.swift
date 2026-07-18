@@ -121,4 +121,25 @@ final class CollectorTests: XCTestCase {
         XCTAssertTrue(power.onBattery)
         XCTAssertEqual(power.pct, 41)
     }
+
+    // MARK: collection failure diagnosis
+
+    func testDiagnoseCatchesLocaleMangledOutput() {
+        // What tmux returns in a C locale: exit 0, tabs and ✳/⠐ sanitized to "_".
+        let mangled = """
+        fleet_fleet_@37_9_api-1_%37_45594_codex_[ ! ] Action Required | demo-api_0
+        fleet_fleet_@38_0_lab-1_%38_46981_zsh__ worker-1_0
+        """
+        XCTAssertNotNil(TmuxInventory.diagnose(stdout: mangled, exitCode: 0, stderr: ""))
+
+        // Healthy output: no error.
+        XCTAssertNil(TmuxInventory.diagnose(stdout: fixture("tmux-panes"), exitCode: 0, stderr: ""))
+
+        // Dead tmux server: surfaced, not silent.
+        XCTAssertNotNil(TmuxInventory.diagnose(
+            stdout: "", exitCode: 1, stderr: "no server running on /private/tmp/tmux-501/default"))
+
+        // Empty stdout + exit 0 must not false-alarm.
+        XCTAssertNil(TmuxInventory.diagnose(stdout: "", exitCode: 0, stderr: ""))
+    }
 }
