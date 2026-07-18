@@ -1,0 +1,6 @@
+Codex-home		@57	0	bash	%57	86860	bash	devuser_mbp	0
+claude-home		@56	0	bash	%56	86856	bash	⠐ build docs	1
+infra-home		@48	0	Python	%48	22099	Python	192.0.2.5	0
+fleet	fleet	@38	0	lab-1	%38	46981	zsh	⠂ worker-1	0
+fleet	fleet	@11	8	home-2	%11	22149	env	✳ editor	0
+fleet	fleet	@37	9	api-1	%37	45594	codex	[ . ] Action Required | demo-api	0

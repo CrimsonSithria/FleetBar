@@ -1,0 +1,13 @@
+# Swift
+.build/
+DerivedData/
+*.xcodeproj
+xcuserdata/
+.swiftpm/
+Package.resolved
+
+# App bundle output
+FleetBar.app/
+
+# macOS
+.DS_Store
