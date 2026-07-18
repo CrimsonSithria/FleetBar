@@ -4,6 +4,9 @@ import SwiftUI
 /// Main-actor store: polls the backend off-thread, publishes the snapshot.
 @MainActor
 final class FleetStore: ObservableObject {
+    /// Single shared instance (menu bar scene and Dock-mode window both use it).
+    static let shared = FleetStore()
+
     @Published var snapshot: FleetSnapshot?
     @Published var envelope: EnvelopeStatus?
     @Published var lastError: String?

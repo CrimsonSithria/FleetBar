@@ -4,6 +4,7 @@ import ServiceManagement
 struct SettingsView: View {
     @AppStorage("refreshInterval") private var refreshInterval = 4.0
     @AppStorage("launchAtLogin") private var launchAtLogin = false
+    @AppStorage("showInDock") private var showInDock = false
 
     var body: some View {
         Form {
@@ -13,6 +14,10 @@ struct SettingsView: View {
                 Text("10s").tag(10.0)
                 Text("30s").tag(30.0)
             }
+            Toggle("Show in Dock (survives a full menu bar)", isOn: $showInDock)
+                .onChange(of: showInDock) { _, enabled in
+                    FleetActions.showDockIcon(enabled)
+                }
             Toggle("Launch at login", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { _, enabled in
                     try? SMAppService.mainApp.toggle(enabled)

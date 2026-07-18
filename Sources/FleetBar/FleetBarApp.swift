@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct FleetBarApp: App {
-    @StateObject private var store = FleetStore()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var store = FleetStore.shared
 
     /// `FleetBar --dump` prints one JSON FleetSnapshot to stdout and exits —
     /// headless verification, and the future phase-2 Supabase publisher seam.
@@ -31,7 +32,6 @@ struct FleetBarApp: App {
         MenuBarExtra {
             ContentView()
                 .environmentObject(store)
-                .onAppear { store.startPolling() }
         } label: {
             MenuBarLabel()
                 .environmentObject(store)
@@ -58,10 +58,11 @@ struct MenuBarLabel: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             Image(systemName: symbol)
             if let snapshot = store.snapshot {
-                Text("\(snapshot.agentCount) · \(Format.bytes(snapshot.fleetRSSBytes))")
+                // Compact: a crowded/notched menu bar drops wide items silently.
+                Text("\(snapshot.agentCount)·\(Format.bytes(snapshot.fleetRSSBytes))")
                     .monospacedDigit()
             } else {
                 Text("…")

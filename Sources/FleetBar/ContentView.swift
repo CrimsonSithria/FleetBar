@@ -11,17 +11,20 @@ struct ContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            Divider()
-            fleetSection("Agents", windows: agents)
-            fleetSection("Infra", windows: infra)
-            if !shells.isEmpty {
-                fleetSection("Idle shells", windows: shells)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    fleetSection("Agents", windows: agents)
+                    fleetSection("Infra", windows: infra)
+                    if !shells.isEmpty {
+                        fleetSection("Idle shells", windows: shells)
+                    }
+                }
             }
-            Divider()
+            .frame(maxHeight: 420)
             footer
         }
-        .padding(12)
-        .frame(width: 340)
+        .padding(14)
+        .frame(width: 364)
         .sheet(isPresented: $showingRestore) {
             RestoreView()
         }
@@ -30,52 +33,66 @@ struct ContentView: View {
     // MARK: Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if let vitals = store.snapshot?.vitals, let envelope = store.envelope {
-                HStack {
-                    Label(String(format: "%.0f%% free", vitals.memFreePct), systemImage: "memorychip")
-                    Spacer()
-                    Label("swap \(Format.bytes(vitals.swapUsedBytes))", systemImage: "arrow.triangle.swap")
-                }
-                HStack {
-                    Label(
-                        vitals.onBattery
-                            ? "Battery \(vitals.batteryPct.map { "\($0)%" } ?? "")"
-                            : "AC Power",
-                        systemImage: vitals.onBattery ? "battery.50" : "bolt.fill"
-                    )
-                    Spacer()
-                    if !vitals.llmProcNames.isEmpty {
-                        Label("LLM \(Format.bytes(vitals.llmRSSBytes))", systemImage: "cpu")
-                            .foregroundStyle(.orange)
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 5) {
+                    GridRow {
+                        Label(String(format: "%.0f%% free", vitals.memFreePct), systemImage: "memorychip")
+                        Label("swap \(Format.bytes(vitals.swapUsedBytes))", systemImage: "arrow.triangle.swap")
+                    }
+                    GridRow {
+                        Label(
+                            vitals.onBattery
+                                ? "Battery \(vitals.batteryPct.map { "\($0)%" } ?? "")"
+                                : "AC Power",
+                            systemImage: vitals.onBattery ? "battery.50" : "bolt.fill"
+                        )
+                        Label(
+                            vitals.llmProcNames.isEmpty ? "no local LLM" : "LLM \(Format.bytes(vitals.llmRSSBytes))",
+                            systemImage: "cpu"
+                        )
+                        .foregroundStyle(vitals.llmProcNames.isEmpty
+                                         ? AnyShapeStyle(.secondary)
+                                         : AnyShapeStyle(.orange))
                     }
                 }
-                HStack {
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+                HStack(spacing: 8) {
+                    EnvelopeGauge(level: envelope.level,
+                                  fraction: min(1, Double(envelope.agentCount) / Double(max(1, envelope.maxAgents))))
                     Text("\(envelope.agentCount)/\(envelope.maxAgents) agents")
-                        .fontWeight(.semibold)
+                        .font(.caption.bold().monospacedDigit())
                     Spacer()
                     Text(envelope.level.rawValue.uppercased())
-                        .font(.caption.bold())
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(levelColor(envelope.level).opacity(0.2),
+                                    in: RoundedRectangle(cornerRadius: 6))
                         .foregroundStyle(levelColor(envelope.level))
                 }
                 ForEach(envelope.reasons, id: \.self) { reason in
-                    Text("⚠ \(reason)").font(.caption).foregroundStyle(.red)
+                    Text("⚠ \(reason)").font(.caption2).foregroundStyle(.red)
                 }
             } else {
-                Text("Collecting…").foregroundStyle(.secondary)
+                Text("Collecting…").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .font(.caption)
-        .labelStyle(.titleAndIcon)
+        .padding(10)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
     }
 
     // MARK: Fleet rows
 
     private func fleetSection(_ title: String, windows: [FleetWindow]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption.bold()).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 5) {
+            Text("\(title.uppercased()) · \(windows.count)")
+                .font(.caption2.bold())
+                .foregroundStyle(.tertiary)
+                .tracking(0.5)
             if windows.isEmpty {
-                Text("—").font(.caption).foregroundStyle(.tertiary)
+                Text("—").font(.caption).foregroundStyle(.quaternary)
             }
             ForEach(windows) { window in
                 FleetRow(window: window, onFocus: { focus(window) }, onReap: { reap(window) })
@@ -86,32 +103,37 @@ struct ContentView: View {
     // MARK: Footer
 
     private var footer: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             if let error = store.lastError {
                 Text("⚠ \(error)")
                     .font(.caption2)
                     .foregroundStyle(.red)
                     .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack {
+            HStack(spacing: 8) {
                 Button("Reap idle (\(shells.count))") { reapIdle() }
                     .disabled(shells.isEmpty)
-                Spacer()
                 Button("Kill LLM servers") { killLLM() }
                     .disabled(store.snapshot?.vitals.llmProcNames.isEmpty ?? true)
-            }
-            HStack {
+                Spacer()
                 Button("Restore fleet…") { showingRestore = true }
-                Spacer()
-                Button("Refresh") { store.refresh() }
             }
-            HStack {
-                SettingsLink { Text("Settings…") }
+            HStack(spacing: 8) {
+                Button("Window") {
+                    FleetActions.showDockIcon(true)
+                    (NSApp.delegate as? AppDelegate)?.showPanel()
+                }
+                .help("Open as a normal window with a Dock icon — use when the menu bar is full")
+                Button("Refresh") { store.refresh() }
                 Spacer()
+                SettingsLink { Text("Settings…") }
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
         .font(.caption)
+        .buttonStyle(.bordered)
+        .controlSize(.small)
     }
 
     // MARK: Actions
@@ -151,7 +173,32 @@ struct ContentView: View {
     }
 }
 
-/// One fleet window row.
+/// Envelope capsule gauge — fills toward the safe cap for the current power profile.
+struct EnvelopeGauge: View {
+    let level: EnvelopeLevel
+    let fraction: Double
+
+    private var color: Color {
+        switch level {
+        case .green: return .green
+        case .yellow: return .yellow
+        case .red: return .red
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.quaternary)
+                Capsule().fill(color.gradient)
+                    .frame(width: max(6, geo.size.width * fraction))
+            }
+        }
+        .frame(width: 72, height: 7)
+    }
+}
+
+/// One fleet window row — card style.
 struct FleetRow: View {
     let window: FleetWindow
     let onFocus: () -> Void
@@ -160,15 +207,18 @@ struct FleetRow: View {
     private var isProtected: Bool { FleetActions.protectedSessions.contains(window.sessionName) }
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(window.state.dot)
-                .foregroundStyle(dotColor)
+        HStack(spacing: 8) {
+            Circle()
+                .fill(dotColor)
+                .frame(width: 8, height: 8)
             Text(window.harness.glyph)
                 .font(.caption2.bold())
-                .frame(width: 26, alignment: .leading)
+                .frame(minWidth: 26)
+                .padding(.vertical, 2)
+                .background(dotColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 5))
             VStack(alignment: .leading, spacing: 1) {
                 Text(window.windowName)
-                    .font(.caption.bold())
+                    .font(.callout.weight(.medium))
                     .lineLimit(1)
                 Text(window.paneTitle)
                     .font(.caption2)
@@ -176,10 +226,10 @@ struct FleetRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            Spacer()
+            Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 1) {
                 Text(Format.bytes(window.treeRSSBytes))
-                    .font(.caption.monospacedDigit())
+                    .font(.caption.monospacedDigit().weight(.medium))
                 Text(String(format: "%.0f%%", window.treeCPU))
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -192,6 +242,9 @@ struct FleetRow: View {
                 .disabled(isProtected)
                 .help(isProtected ? "Protected session" : "Reap window")
         }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private var dotColor: Color {

@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 mkdir -p ~/Applications
 rm -rf ~/Applications/FleetBar.app
 cp -R FleetBar.app ~/Applications/FleetBar.app
+# Keep Launchpad clean: only the installed copy should be visible there.
+rm -rf FleetBar.app
 
 PLIST=~/Library/LaunchAgents/io.github.crimsonsithria.fleetbar.plist
 cat > "$PLIST" <<PLIST
