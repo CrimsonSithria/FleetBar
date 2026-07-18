@@ -25,6 +25,7 @@ struct ContentView: View {
         }
         .padding(14)
         .frame(width: 364)
+        .background(.ultraThinMaterial)
         .sheet(isPresented: $showingRestore) {
             RestoreView()
         }
@@ -80,7 +81,11 @@ struct ContentView: View {
             }
         }
         .padding(10)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(.white.opacity(0.12), lineWidth: 0.5)
+        }
     }
 
     // MARK: Fleet rows
@@ -244,7 +249,12 @@ struct FleetRow: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 7)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(.white.opacity(0.10), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
     }
 
     private var dotColor: Color {

@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func showPanel() {
         if panelWindow == nil {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 364, height: 520),
+                contentRect: NSRect(x: 0, y: 0, width: 380, height: 560),
                 styleMask: [.titled, .closable, .miniaturizable],
                 backing: .buffered,
                 defer: false
@@ -46,6 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 rootView: ContentView().environmentObject(FleetStore.shared)
             )
             window.isReleasedWhenClosed = false
+            // Glass: let the ContentView's .ultraThinMaterial blur the desktop.
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            window.hasShadow = true
             window.center()
             panelWindow = window
         }
