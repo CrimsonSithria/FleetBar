@@ -44,7 +44,7 @@ struct FleetBarApp: App {
     }
 }
 
-/// Menu bar label: status symbol + agent count + fleet RSS.
+/// Menu bar label: status symbol + agent count.
 /// (Menu bar template rendering ignores color, so the *symbol* carries status.)
 struct MenuBarLabel: View {
     @EnvironmentObject var store: FleetStore

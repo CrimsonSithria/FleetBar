@@ -3,8 +3,8 @@ import Foundation
 /// Safe-capacity rules verified from the 2026-07-17 Jetsam OOM crash:
 ///   AC, no local LLM  → green ≤8, yellow 9–10, red >10 agents
 ///   AC + local LLM    → green ≤4, yellow 5–6,  red >6
-///   Battery           → green ≤2 agents AND zero local LLM servers; any LLM on battery = red
-///   Override to red   → memory free <10% OR swap used >4 GB
+///   Battery           → green ≤1, yellow 2 (zero local LLM servers); >2 or any LLM on battery = red
+///   Override to red   → memory free <10% | Warning (yellow) → swap used >4 GB
 enum EnvelopeEngine {
     struct Inputs: Sendable {
         var agentCount: Int

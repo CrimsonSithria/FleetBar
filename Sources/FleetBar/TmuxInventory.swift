@@ -3,7 +3,7 @@ import Foundation
 /// Parses `tmux list-panes -a` output and dedupes grouped (viewer) sessions
 /// into one FleetWindow per real window.
 enum TmuxInventory {
-    /// Field order emitted by FleetCollector's list-panes format string.
+    /// Field order emitted by LocalTmuxBackend's list-panes format string.
     struct RawPane {
         let session: String
         let group: String

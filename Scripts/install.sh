@@ -11,6 +11,7 @@ cp -R FleetBar.app ~/Applications/FleetBar.app
 # Keep Launchpad clean: only the installed copy should be visible there.
 rm -rf FleetBar.app
 
+mkdir -p ~/Library/LaunchAgents
 PLIST=~/Library/LaunchAgents/io.github.crimsonsithria.fleetbar.plist
 cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

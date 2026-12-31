@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build FleetBar in release mode and bundle it as FleetBar.app (menu-bar-only).
+# Build FleetBar in release mode and bundle it as FleetBar.app (menu bar + optional Dock mode).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

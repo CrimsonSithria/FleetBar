@@ -4,7 +4,7 @@ import ServiceManagement
 struct SettingsView: View {
     @AppStorage("refreshInterval") private var refreshInterval = 4.0
     @AppStorage("launchAtLogin") private var launchAtLogin = false
-    @AppStorage("showInDock") private var showInDock = false
+    @AppStorage("showInDock") private var showInDock = true
 
     var body: some View {
         Form {

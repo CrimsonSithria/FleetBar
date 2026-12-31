@@ -1,6 +1,6 @@
 import Foundation
 
-/// Builds a PID tree from one `ps -A -o pid=,ppid=,rss=,pcpu,comm=` snapshot
+/// Builds a PID tree from one `ps -A -o pid=,ppid=,rss=,pcpu=,comm=` snapshot
 /// and sums the whole subtree of any root — this is what attributes MCP
 /// server children to the agent window that spawned them.
 struct ProcessTree: Sendable {

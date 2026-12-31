@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 /// Escape hatch for a crowded/notched menu bar: Dock mode gives FleetBar a
-/// real window + Dock icon (`open "fleetbar"` or click the Dock icon), so the
+/// real window + Dock icon (`open fleetbar://show` or click the Dock icon), so the
 /// panel is reachable even when macOS drops the status item for lack of space.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {

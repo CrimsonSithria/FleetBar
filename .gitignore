@@ -2,12 +2,23 @@
 .build/
 DerivedData/
 *.xcodeproj
+*.xcworkspace
 xcuserdata/
+*.xcuserstate
 .swiftpm/
 Package.resolved
 
 # App bundle output
 FleetBar.app/
+
+# Signing & local secrets
+*.p12
+*.cer
+*.pem
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
 
 # macOS
 .DS_Store

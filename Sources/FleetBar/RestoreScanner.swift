@@ -97,7 +97,7 @@ enum RestoreScanner {
         for line in text.split(separator: "\n") {
             guard let sessionID = jsonStringField("sessionId", in: String(line)),
                   let workDir = jsonStringField("workDir", in: String(line)) else { continue }
-            // Session dirs live under sessions/wd_*/session_<uuid>; use the wd dir mtime as recency.
+            // Session dirs live under sessions/wd_*/session_<uuid>; use the session dir mtime as recency.
             let sessionsRoot = home.appendingPathComponent(".kimi-code/sessions")
             var mtime: Date? = nil
             if let wdDirs = try? FileManager.default.contentsOfDirectory(at: sessionsRoot, includingPropertiesForKeys: nil) {
